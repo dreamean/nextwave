@@ -1,0 +1,25 @@
+{
+  "name": "nextwave",
+  "version": "1.0.0",
+  "private": true,
+  "description": "nextwave — open, verifiable bilingual observatory tracking AI occupational displacement, human irreplaceability, community evidence submissions, reverse subscriptions, and public API.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/dreamean/nextwave.git"
+  },
+  "packageManager": "pnpm@10.34.5",
+  "scripts": {
+    "sync:data": "node scripts/sync-datasets.mjs",
+    "seed:sql": "node scripts/seed-d1.mjs",
+    "dev:web": "pnpm --filter @nextwave/web dev",
+    "dev:worker": "pnpm --filter @nextwave/worker dev",
+    "build": "pnpm --filter @nextwave/shared build && pnpm --filter @nextwave/web build && pnpm --filter @nextwave/worker typecheck",
+    "build:pages": "pnpm --filter @nextwave/shared build && VITE_BASE_PATH=/nextwave/ pnpm --filter @nextwave/web build",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm --filter @nextwave/shared test && pnpm --filter @nextwave/worker test"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": ["esbuild", "workerd"]
+  }
+}

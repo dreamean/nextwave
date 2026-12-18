@@ -1,0 +1,23 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build artifacts
+dist/
+apps/*/dist/
+packages/*/dist/
+.wrangler/
+
+# Secrets & local env — NEVER commit API tokens or local vars
+.env
+.env.*
+!.env.example
+.dev.vars
+*.local.json
+*.local.toml
+
+# Temporary scratch / decision mocks & review captures
+.impeccable/mocks/
+.impeccable/review/
+.DS_Store
+*.log

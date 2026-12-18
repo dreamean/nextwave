@@ -1,0 +1,23 @@
+[
+  {
+    "id": "sync-2026.12.18",
+    "version": "2026.12.18",
+    "publishedAt": "2026-12-18T06:28:22.818Z",
+    "kind": "dataset_sync",
+    "titleZh": "全量上游开源数据集同步与多源交叉核验（2555 个职业）",
+    "titleEn": "Upstream open-dataset sync & cross-source reconciliation (2555 occupations)",
+    "summaryZh": "已从 Optima-Chat/china-jobs、karpathy/jobs、microsoft/working-with-ai、openai/GPTs-are-GPTs 拉取并校验 SHA-256 指纹：收录 2547 个有出处职业（其中 779 个具备多数据源交叉区间），并显式保留 8 个新兴待核验岗位供社区提交证据。",
+    "summaryEn": "Fetched and SHA-256 verified Optima-Chat/china-jobs, karpathy/jobs, microsoft/working-with-ai, openai/GPTs-are-GPTs: 2547 cited occupations (779 multi-source reconciled) plus 8 explicitly unscored emerging roles open for community submissions.",
+    "affectedSlugs": [
+      "us-27-3091-interpreters-and-translators",
+      "us-17-3010-drafters",
+      "cn-2-02-10-02",
+      "cn-2-02-10-03",
+      "cn-2-02-10-04",
+      "cn-2-02-10-05",
+      "cn-2-02-30-09",
+      "cn-2-02-38-01"
+    ],
+    "sourceUrl": "https://github.com/dreamean/nextwave"
+  }
+]

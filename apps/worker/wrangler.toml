@@ -1,0 +1,30 @@
+name = "nextwave"
+main = "src/index.ts"
+compatibility_date = "2026-03-01"
+compatibility_flags = ["nodejs_compat"]
+
+# Serves built React frontend directly on Cloudflare Workers Free Plan alongside /api/v1/*
+[assets]
+directory = "../web/dist"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+
+[vars]
+SITE_URL = "https://nextwave.dreamean.workers.dev"
+GITHUB_REPO = "dreamean/nextwave"
+
+# Free-tier Cloudflare D1 database (populate database_id after running `wrangler d1 create nextwave-db`)
+[[d1_databases]]
+binding = "DB"
+database_name = "nextwave-db"
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "migrations"
+
+# Free-tier Cloudflare R2 bucket (10GB free storage, $0 egress) for full dataset JSON/CSV snapshots
+[[r2_buckets]]
+binding = "SNAPSHOTS"
+bucket_name = "nextwave-snapshots"
+
+# Free-tier Cron Trigger: daily reverse-subscription dispatch & snapshot freshness sync
+[triggers]
+crons = ["0 2 * * *"]

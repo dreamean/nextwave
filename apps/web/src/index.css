@@ -1,0 +1,189 @@
+@import "tailwindcss";
+
+@font-face {
+  font-family: "Atkinson Hyperlegible Next";
+  src: url("./assets/fonts/atkinson-hyperlegible-next.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("./assets/fonts/jetbrains-mono.woff2") format("woff2");
+  font-weight: 400 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --nw-ground: #f4f6f8;
+  --nw-surface: #ffffff;
+  --nw-surface-subtle: #eaf0f5;
+  --nw-shell: #0f1e36;
+  --nw-shell-hover: #182e50;
+  --nw-shell-border: #223b63;
+  --nw-border: #d5dde6;
+  --nw-border-strong: #b7c4d3;
+  --nw-ink: #0f172a;
+  --nw-ink-muted: #475569;
+  --nw-ink-subtle: #526071;
+  --nw-accent: #1d4ed8;
+  --nw-accent-soft: #e8effc;
+  --nw-col-focus: #edf3f9;
+
+  --nw-tier-5: #b92b27;
+  --nw-tier-4: #b35309;
+  --nw-tier-3: #7d6608;
+  --nw-tier-2: #186a60;
+  --nw-tier-1: #164661;
+  --nw-tier-0: #475569;
+
+  --nw-font-sans: "Atkinson Hyperlegible Next", "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, sans-serif;
+  --nw-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+@layer base {
+  html,
+  body {
+    background-color: var(--nw-ground);
+    color: var(--nw-ink);
+    font-family: var(--nw-font-sans);
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    caret-color: var(--nw-accent);
+  }
+
+  ::selection {
+    background-color: #dbeafe;
+    color: #0f1e36;
+  }
+
+  a {
+    text-underline-offset: 3px;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--nw-accent);
+    outline-offset: 2px;
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: #b7c4d3 transparent;
+  }
+
+  *::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  *::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  *::-webkit-scrollbar-thumb {
+    background-color: #c2cedb;
+    border-radius: 4px;
+    border: 2px solid transparent;
+    background-clip: content-box;
+  }
+
+  *::-webkit-scrollbar-thumb:hover {
+    background-color: #8fa3b8;
+  }
+}
+
+.nw-mono {
+  font-family: var(--nw-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.nw-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Authored progressive-focus drawer motion (exponential ease-out) */
+@keyframes nw-drawer-in {
+  from {
+    transform: translateX(28px);
+    opacity: 0.92;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+@keyframes nw-scrim-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.nw-drawer-panel {
+  animation: nw-drawer-in 210ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.nw-drawer-scrim {
+  animation: nw-scrim-in 180ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Non-color-only geometric pattern helpers for tier swatches (colorblind accessibility) */
+.nw-pattern-solid {
+  background-image: none;
+}
+
+.nw-pattern-diagonal {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(255, 255, 255, 0.28),
+    rgba(255, 255, 255, 0.28) 2px,
+    transparent 2px,
+    transparent 5px
+  );
+}
+
+.nw-pattern-horizontal {
+  background-image: repeating-linear-gradient(
+    0deg,
+    rgba(255, 255, 255, 0.3),
+    rgba(255, 255, 255, 0.3) 1.5px,
+    transparent 1.5px,
+    transparent 4px
+  );
+}
+
+.nw-pattern-dots {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.42) 1px, transparent 1px);
+  background-size: 4px 4px;
+}
+
+.nw-pattern-grid {
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.55);
+}
+
+.nw-pattern-dashed {
+  background-image: repeating-linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.45),
+    rgba(255, 255, 255, 0.45) 3px,
+    transparent 3px,
+    transparent 6px
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

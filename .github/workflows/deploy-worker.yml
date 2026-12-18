@@ -1,0 +1,44 @@
+name: Deploy Cloudflare Worker, D1 Migrations & R2 Snapshots
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'packages/shared/**'
+      - 'apps/worker/**'
+      - 'apps/web/**'
+      - 'data/generated/**'
+  workflow_dispatch:
+
+jobs:
+  deploy-worker:
+    runs-on: ubuntu-latest
+    if: ${{ secrets.CLOUDFLARE_API_TOKEN != '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run build && pnpm run test
+      - name: Apply Cloudflare D1 migrations
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: pnpm --filter @nextwave/worker exec wrangler d1 migrations apply nextwave-db --remote
+      - name: Upload latest JSON & CSV snapshots to Cloudflare R2
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          pnpm --filter @nextwave/worker exec wrangler r2 object put nextwave-snapshots/snapshots/latest/occupations.json --file data/generated/occupations.json --content-type "application/json; charset=utf-8" --remote
+          pnpm --filter @nextwave/worker exec wrangler r2 object put nextwave-snapshots/snapshots/latest/occupations.csv --file data/generated/occupations.csv --content-type "text/csv; charset=utf-8" --remote
+      - name: Deploy Cloudflare Worker + Static Assets
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: pnpm --filter @nextwave/worker exec wrangler deploy

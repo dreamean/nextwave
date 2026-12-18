@@ -1,0 +1,45 @@
+name: Weekly Upstream Dataset Sync & Provenance PR
+
+on:
+  schedule:
+    # Every Monday at 03:00 UTC (free-tier GitHub Actions)
+    - cron: '0 3 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @nextwave/shared build
+      - name: Fetch, SHA-256 verify, and rebuild datasets & static feeds
+        env:
+          NEXTWAVE_SITE_URL: ${{ vars.NEXTWAVE_SITE_URL || 'https://dreamean.github.io/nextwave' }}
+          NEXTWAVE_API_URL: ${{ vars.NEXTWAVE_API_BASE_URL || 'https://nextwave.dreamean.workers.dev' }}
+        run: |
+          pnpm run sync:data
+          pnpm run seed:sql
+      - run: pnpm run test
+      - name: Open PR if upstream datasets changed
+        uses: peter-evans/create-pull-request@v7
+        with:
+          commit-message: 'data: sync verified upstream datasets & provenance hashes'
+          title: 'data: weekly verifiable upstream dataset sync'
+          body: |
+            Automated weekly upstream dataset sync for `nextwave`.
+            - Verified SHA-256 digests recorded in `data/generated/summary.json`.
+            - Static RSS/Atom/JSON Feeds, CSV export, OpenAPI 3.1, and D1 seed chunks updated.
+          branch: bot/weekly-dataset-sync
+          delete-branch: true

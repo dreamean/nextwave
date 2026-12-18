@@ -1,0 +1,46 @@
+name: Verifiable Evidence Submission / 可验证职业证据提交
+description: Submit a new occupation, empirical citation, score calibration, or cited layoff filing to nextwave.
+title: "[evidence] "
+labels: ["evidence-submission"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for contributing to **nextwave**! Every numeric score or claim must link to a publicly verifiable source URL.
+  - type: dropdown
+    id: type
+    attributes:
+      label: Submission Type / 提交类型
+      options:
+        - evidence_update (补充实证/填补空白)
+        - new_occupation (新增未收录职业)
+        - score_dispute (评分校准/异议)
+        - layoff_filing (企业 AI 裁员公告线索)
+    validations:
+      required: true
+  - type: input
+    id: title_zh
+    attributes:
+      label: Chinese Occupation Title / 职业中文名
+      placeholder: 例如：AI Agent 编排工程师
+    validations:
+      required: true
+  - type: input
+    id: title_en
+    attributes:
+      label: English Occupation Title / 职业英文名
+      placeholder: e.g. AI Agent Orchestration Engineer
+  - type: input
+    id: source_url
+    attributes:
+      label: Public Verifiable Source URL / 可验证原始出处链接
+      placeholder: https://arxiv.org/abs/...
+    validations:
+      required: true
+  - type: textarea
+    id: rationale
+    attributes:
+      label: Evidence Excerpt & Methodology / 关键摘录与核验说明
+      placeholder: Quote the methodology, sample size, metric, or public announcement details.
+    validations:
+      required: true
