@@ -13,24 +13,39 @@ on:
 jobs:
   deploy-worker:
     runs-on: ubuntu-latest
-    if: ${{ secrets.CLOUDFLARE_API_TOKEN != '' }}
     steps:
+      - name: Check Cloudflare credentials
+        id: check
+        env:
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          if [ -z "$CF_TOKEN" ]; then
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "CLOUDFLARE_API_TOKEN secret not configured; skipping Cloudflare deploy."
+          else
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          fi
       - uses: actions/checkout@v4
+        if: steps.check.outputs.enabled == 'true'
       - uses: pnpm/action-setup@v4
-        with:
-          version: 10
+        if: steps.check.outputs.enabled == 'true'
       - uses: actions/setup-node@v4
+        if: steps.check.outputs.enabled == 'true'
         with:
           node-version: 22
           cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm run build && pnpm run test
+      - if: steps.check.outputs.enabled == 'true'
+        run: pnpm install --frozen-lockfile
+      - if: steps.check.outputs.enabled == 'true'
+        run: pnpm run build && pnpm run test
       - name: Apply Cloudflare D1 migrations
+        if: steps.check.outputs.enabled == 'true'
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: pnpm --filter @nextwave/worker exec wrangler d1 migrations apply nextwave-db --remote
       - name: Upload latest JSON & CSV snapshots to Cloudflare R2
+        if: steps.check.outputs.enabled == 'true'
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -38,6 +53,7 @@ jobs:
           pnpm --filter @nextwave/worker exec wrangler r2 object put nextwave-snapshots/snapshots/latest/occupations.json --file data/generated/occupations.json --content-type "application/json; charset=utf-8" --remote
           pnpm --filter @nextwave/worker exec wrangler r2 object put nextwave-snapshots/snapshots/latest/occupations.csv --file data/generated/occupations.csv --content-type "text/csv; charset=utf-8" --remote
       - name: Deploy Cloudflare Worker + Static Assets
+        if: steps.check.outputs.enabled == 'true'
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
